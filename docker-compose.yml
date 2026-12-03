@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: thht-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./replication-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  replication-job:
+    build:
+      context: ./replication-db
+      dockerfile: Dockerfile
+    container_name: thht-replication-job
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-30}
+    restart: unless-stopped
+
+  # --- Khu vực để SV2 và SV3 bổ sung service khi ghép ở Sync 2 ---
+  # academic-service (SV2): kết nối DB_HOST=postgres, DB_NAME=academic_db
+  # finance-service (SV2): kết nối DB_HOST=postgres, DB_NAME=finance_db
+  # federation-service (SV2): gọi http://academic-service:... và http://finance-service:...
+  # reporting-service (SV3): kết nối DB_HOST=postgres, DB_NAME=reporting_db
+
+volumes:
+  pg_data:
