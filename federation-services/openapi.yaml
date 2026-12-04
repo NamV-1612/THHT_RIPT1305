@@ -1,0 +1,253 @@
+openapi: 3.1.0
+info:
+  title: Hợp đồng API - Chủ đề 03 (Replication và Federation)
+  version: 1.0.0
+  description: |
+    Hợp đồng chung của nhóm. SV2 triển khai 4 endpoint đầu, SV3 triển khai `/replication/report/{student_id}`.
+
+    - Hai endpoint báo cáo trả **cùng một schema `Report`** để SV3 so sánh trực tiếp.
+    - Tiền là số nguyên, đơn vị VND.
+    - Thời gian theo ISO 8601, múi giờ UTC (kết thúc bằng `Z`).
+
+paths:
+  /academic/students/{student_id}:
+    servers: [{url: "http://localhost:8001", description: Academic Service (SV2)}]
+    get:
+      tags: [Academic]
+      summary: Thông tin học vụ của một sinh viên
+      operationId: getAcademicStudent
+      parameters: [{$ref: "#/components/parameters/StudentId"}]
+      responses:
+        "200":
+          description: Tìm thấy sinh viên
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AcademicStudent"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/InvalidInput"}
+
+  /finance/students/{student_id}:
+    servers: [{url: "http://localhost:8002", description: Finance Service (SV2)}]
+    get:
+      tags: [Finance]
+      summary: Thông tin học phí của một sinh viên
+      operationId: getFinanceStudent
+      parameters: [{$ref: "#/components/parameters/StudentId"}]
+      responses:
+        "200":
+          description: Tìm thấy khoản học phí
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FinanceStudent"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/InvalidInput"}
+
+  /finance/students/{student_id}/tuition:
+    servers: [{url: "http://localhost:8002", description: Finance Service (SV2)}]
+    put:
+      tags: [Finance]
+      summary: Sửa khoản học phí (dùng cho Kịch bản 2)
+      description: Cập nhật `tuition_fee`, đặt `updated_at = NOW()` và tính lại `status`.
+      operationId: updateTuition
+      parameters: [{$ref: "#/components/parameters/StudentId"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/TuitionUpdate"}
+      responses:
+        "200":
+          description: Khoản học phí sau khi sửa
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FinanceStudent"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/InvalidInput"}
+
+  /federation/report/{student_id}:
+    servers: [{url: "http://localhost:8003", description: Federation Service (SV2)}]
+    get:
+      tags: [Báo cáo]
+      summary: Phương án Federation - gọi trực tiếp Academic và Finance lúc truy vấn
+      operationId: getFederationReport
+      parameters: [{$ref: "#/components/parameters/StudentId"}]
+      responses:
+        "200":
+          description: Có dữ liệu từ ít nhất một nguồn. Nếu thiếu một nguồn thì `warning` khác null.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Report"}
+              examples:
+                du_hai_nguon:
+                  summary: Đủ hai nguồn
+                  value:
+                    student_id: SV00001
+                    full_name: Nguyễn Văn An
+                    class_name: D22-HTTT01
+                    registered_credits: 20
+                    tuition_fee: 12000000
+                    paid_amount: 12000000
+                    status: PAID
+                    data_updated_at: "2026-12-01T02:00:00Z"
+                    synced_at: null
+                    response_time_ms: 9.4
+                    source_status: {academic: ok, finance: ok}
+                    warning: null
+                finance_ngung:
+                  summary: Finance tạm ngừng
+                  value:
+                    student_id: SV00001
+                    full_name: Nguyễn Văn An
+                    class_name: D22-HTTT01
+                    registered_credits: 20
+                    tuition_fee: null
+                    paid_amount: null
+                    status: null
+                    data_updated_at: "2026-12-01T02:00:00Z"
+                    synced_at: null
+                    response_time_ms: 2003.8
+                    source_status: {academic: ok, finance: timeout}
+                    warning: "Thiếu dữ liệu từ: finance (timeout)"
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/InvalidInput"}
+        "503":
+          description: Không lấy được dữ liệu từ nguồn nào. Vẫn trả schema `Report` để biết nguồn nào lỗi.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Report"}
+
+  /replication/report/{student_id}:
+    servers: [{url: "http://localhost:8004", description: Reporting API (SV3)}]
+    get:
+      tags: [Báo cáo]
+      summary: Phương án Replication - đọc bản sao trong Reporting DB (SV3 triển khai)
+      description: |
+        `synced_at` là thời điểm job sao chép chạy xong. Vì không gọi hai nguồn lúc truy vấn,
+        `source_status` luôn là `replica` cho cả hai và `warning` là null.
+      operationId: getReplicationReport
+      parameters: [{$ref: "#/components/parameters/StudentId"}]
+      responses:
+        "200":
+          description: Dữ liệu từ bản sao
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Report"}
+              example:
+                student_id: SV00001
+                full_name: Nguyễn Văn An
+                class_name: D22-HTTT01
+                registered_credits: 20
+                tuition_fee: 12000000
+                paid_amount: 12000000
+                status: PAID
+                data_updated_at: "2026-12-01T02:00:00Z"
+                synced_at: "2026-12-01T02:00:30Z"
+                response_time_ms: 2.1
+                source_status: {academic: replica, finance: replica}
+                warning: null
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/InvalidInput"}
+
+components:
+  parameters:
+    StudentId:
+      name: student_id
+      in: path
+      required: true
+      description: Mã sinh viên, là khóa chung của cả ba CSDL
+      schema: {type: string, pattern: "^[A-Za-z0-9_-]+$", maxLength: 20}
+      example: SV00001
+
+  schemas:
+    PaymentStatus:
+      type: string
+      enum: [PAID, PARTIAL, UNPAID]
+      description: PAID = đã đóng đủ, PARTIAL = đóng một phần, UNPAID = chưa đóng
+
+    AcademicStudent:
+      type: object
+      required: [student_id, full_name, class_name, registered_credits, updated_at]
+      properties:
+        student_id: {type: string}
+        full_name: {type: string}
+        class_name: {type: string}
+        registered_credits: {type: integer}
+        updated_at: {type: string, format: date-time}
+
+    FinanceStudent:
+      type: object
+      required: [student_id, tuition_fee, paid_amount, status, updated_at]
+      properties:
+        student_id: {type: string}
+        tuition_fee: {type: integer}
+        paid_amount: {type: integer}
+        status: {$ref: "#/components/schemas/PaymentStatus"}
+        updated_at: {type: string, format: date-time}
+
+    TuitionUpdate:
+      type: object
+      required: [tuition_fee]
+      properties:
+        tuition_fee: {type: integer, minimum: 0, maximum: 1000000000, examples: [15000000]}
+
+    Report:
+      type: object
+      description: Định dạng chung của hai endpoint báo cáo. Trường của nguồn bị thiếu có giá trị null.
+      required: [student_id, full_name, class_name, registered_credits, tuition_fee, paid_amount, status,
+                 data_updated_at, synced_at, source_status, warning, response_time_ms]
+      properties:
+        student_id: {type: string}
+        full_name: {type: [string, "null"]}
+        class_name: {type: [string, "null"]}
+        registered_credits: {type: [integer, "null"]}
+        tuition_fee: {type: [integer, "null"]}
+        paid_amount: {type: [integer, "null"]}
+        status:
+          oneOf:
+            - {$ref: "#/components/schemas/PaymentStatus"}
+            - {type: "null"}
+        data_updated_at:
+          type: [string, "null"]
+          format: date-time
+          description: |
+            Lần sửa mới nhất trong các nguồn có dữ liệu.
+            Replication tính GREATEST(academic_updated_at, finance_updated_at).
+        synced_at:
+          type: [string, "null"]
+          format: date-time
+          description: Thời điểm sao chép xong. Luôn null với Federation vì không có bản sao
+        response_time_ms: {type: number, description: Thời gian xử lý đo tại server}
+        source_status:
+          type: object
+          required: [academic, finance]
+          properties:
+            academic: {$ref: "#/components/schemas/SourceStatus"}
+            finance: {$ref: "#/components/schemas/SourceStatus"}
+        warning:
+          type: [string, "null"]
+          description: Cờ cảnh báo. null = đủ dữ liệu, khác null = thiếu nguồn
+
+    SourceStatus:
+      type: string
+      enum: [ok, not_found, timeout, unavailable, error, replica]
+      description: |
+        ok = nguồn trả dữ liệu; not_found = nguồn không có sinh viên này; timeout = quá thời gian chờ;
+        unavailable = không kết nối được; error = nguồn trả lỗi; replica = đọc từ bản sao (chỉ Replication)
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: {description: Chuỗi mô tả lỗi (404) hoặc danh sách lỗi đầu vào (422)}
+
+  responses:
+    NotFound:
+      description: Không có sinh viên này
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    InvalidInput:
+      description: Mã sinh viên hoặc dữ liệu gửi lên không hợp lệ
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}

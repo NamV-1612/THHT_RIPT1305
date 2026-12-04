@@ -1,0 +1,32 @@
+# Chạy riêng phần của SV2 bằng dữ liệu mock.
+# Muốn dùng CSDL thật thì chạy docker-compose.yml ở thư mục gốc.
+x-service: &service
+  build: .
+
+services:
+  academic-service:
+    <<: *service
+    container_name: academic-service
+    command: uvicorn academic_service:app --host 0.0.0.0 --port 8001
+    ports: ["8001:8001"]
+
+  finance-service:
+    <<: *service
+    container_name: finance-service
+    command: uvicorn finance_service:app --host 0.0.0.0 --port 8002
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+    ports: ["8002:8002"]
+
+  federation-service:
+    <<: *service
+    container_name: federation-service
+    command: uvicorn federation_service:app --host 0.0.0.0 --port 8003
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      ACADEMIC_URL: http://academic-service:8001
+      FINANCE_URL: http://finance-service:8002
+    # Container đã dừng thì Docker hỏi tiếp DNS bên ngoài, có thể mất nhiều giây mới báo lỗi.
+    # Trỏ DNS ngoài về 127.0.0.1 để báo lỗi ngay (service này không cần ra Internet).
+    dns: 127.0.0.1
+    ports: ["8003:8003"]

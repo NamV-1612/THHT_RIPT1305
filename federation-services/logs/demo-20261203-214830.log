@@ -1,0 +1,59 @@
+[21:48:30.056] ===== KỊCH BẢN 2: sửa học phí trong Finance =====
+[21:48:30.122] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.122]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 7800000, "paid_amount": 7800000, "status": "PAID", "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 37.2}
+[21:48:30.122] --- Lần 1: đổi học phí thành 8300000. T0 = lúc gửi PUT
+[21:48:30.135] PUT finance/students/SV00001/tuition {"tuition_fee": 8300000} -> HTTP 200
+[21:48:30.135]     {"student_id": "SV00001", "tuition_fee": 8300000, "paid_amount": 7800000, "status": "PARTIAL", "updated_at": "2026-12-03T14:48:30Z"}
+[21:48:30.147] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.148]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 8300000, "paid_amount": 7800000, "status": "PARTIAL", "data_updated_at": "2026-12-03T14:48:30Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 7.2}
+[21:48:30.148] T1 = Federation trả số mới. T1 - T0 = 25.7 ms
+[21:48:30.148] --- Lần 2: đổi học phí thành 8800000. T0 = lúc gửi PUT
+[21:48:30.161] PUT finance/students/SV00001/tuition {"tuition_fee": 8800000} -> HTTP 200
+[21:48:30.161]     {"student_id": "SV00001", "tuition_fee": 8800000, "paid_amount": 7800000, "status": "PARTIAL", "updated_at": "2026-12-03T14:48:30Z"}
+[21:48:30.173] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.173]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 8800000, "paid_amount": 7800000, "status": "PARTIAL", "data_updated_at": "2026-12-03T14:48:30Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 7.8}
+[21:48:30.173] T1 = Federation trả số mới. T1 - T0 = 25.4 ms
+[21:48:30.173] --- Lần 3: đổi học phí thành 9300000. T0 = lúc gửi PUT
+[21:48:30.184] PUT finance/students/SV00001/tuition {"tuition_fee": 9300000} -> HTTP 200
+[21:48:30.184]     {"student_id": "SV00001", "tuition_fee": 9300000, "paid_amount": 7800000, "status": "PARTIAL", "updated_at": "2026-12-03T14:48:30Z"}
+[21:48:30.194] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.194]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 9300000, "paid_amount": 7800000, "status": "PARTIAL", "data_updated_at": "2026-12-03T14:48:30Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 6.4}
+[21:48:30.194] T1 = Federation trả số mới. T1 - T0 = 20.9 ms
+[21:48:30.194] --- Trả học phí về giá trị ban đầu
+[21:48:30.211] PUT finance/students/SV00001/tuition {"tuition_fee": 7800000} -> HTTP 200
+[21:48:30.211]     {"student_id": "SV00001", "tuition_fee": 7800000, "paid_amount": 7800000, "status": "PAID", "updated_at": "2026-12-03T14:48:30Z"}
+
+[21:48:30.211] ===== KỊCH BẢN 3: Finance dừng hẳn (docker stop) =====
+[21:48:30.211] $ docker stop finance-service
+[21:48:30.973] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.973]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "unavailable"}, "warning": "Thiếu dữ liệu từ: finance (unavailable)", "response_time_ms": 12.3}
+[21:48:30.987] GET federation/report/SV00001  -> HTTP 200
+[21:48:30.987]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "unavailable"}, "warning": "Thiếu dữ liệu từ: finance (unavailable)", "response_time_ms": 9.0}
+[21:48:31.001] GET federation/report/SV00001  -> HTTP 200
+[21:48:31.002]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "unavailable"}, "warning": "Thiếu dữ liệu từ: finance (unavailable)", "response_time_ms": 8.9}
+[21:48:31.002] $ docker start finance-service
+[21:48:31.417] Chờ Finance hoạt động lại
+[21:48:31.430] GET federation/report/SV00001  -> HTTP 200
+[21:48:31.430]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "unavailable"}, "warning": "Thiếu dữ liệu từ: finance (unavailable)", "response_time_ms": 7.9}
+[21:48:31.964] GET federation/report/SV00001  -> HTTP 200
+[21:48:31.965]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "unavailable"}, "warning": "Thiếu dữ liệu từ: finance (unavailable)", "response_time_ms": 6.6}
+[21:48:32.516] GET federation/report/SV00001  -> HTTP 200
+[21:48:32.516]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 7800000, "paid_amount": 7800000, "status": "PAID", "data_updated_at": "2026-12-03T14:48:30Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 23.4}
+
+[21:48:32.516] ===== KỊCH BẢN 3: Finance bị treo (docker pause) =====
+[21:48:32.516] $ docker pause finance-service
+[21:48:34.616] GET federation/report/SV00001  -> HTTP 200
+[21:48:34.616]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "timeout"}, "warning": "Thiếu dữ liệu từ: finance (timeout)", "response_time_ms": 2001.6}
+[21:48:36.622] GET federation/report/SV00001  -> HTTP 200
+[21:48:36.622]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "timeout"}, "warning": "Thiếu dữ liệu từ: finance (timeout)", "response_time_ms": 2001.9}
+[21:48:38.631] GET federation/report/SV00001  -> HTTP 200
+[21:48:38.631]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": null, "paid_amount": null, "status": null, "data_updated_at": "2026-12-01T02:00:00Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "timeout"}, "warning": "Thiếu dữ liệu từ: finance (timeout)", "response_time_ms": 2002.2}
+[21:48:38.631] $ docker unpause finance-service
+[21:48:38.717] Chờ Finance hoạt động lại
+[21:48:38.733] GET federation/report/SV00001  -> HTTP 200
+[21:48:38.733]     {"student_id": "SV00001", "full_name": "Trần Thị Bình", "class_name": "D22-HTTT02", "registered_credits": 13, "tuition_fee": 7800000, "paid_amount": 7800000, "status": "PAID", "data_updated_at": "2026-12-03T14:48:30Z", "synced_at": null, "source_status": {"academic": "ok", "finance": "ok"}, "warning": null, "response_time_ms": 9.3}
+
+[21:48:38.733] ===== TÓM TẮT =====
+[21:48:38.733] KB2  Federation thấy học phí mới sau: 24.0 ms (các lần: 25.7, 25.4, 20.9)
+[21:48:38.733] KB3  Finance dừng hẳn (docker stop): trả dữ liệu Academic kèm cảnh báo sau 10.1 ms (các lần: 12.3, 9.0, 8.9)
+[21:48:38.733] KB3  Finance bị treo (docker pause): trả dữ liệu Academic kèm cảnh báo sau 2001.9 ms (các lần: 2001.6, 2001.9, 2002.2)
