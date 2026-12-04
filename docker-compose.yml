@@ -33,9 +33,25 @@ services:
     restart: unless-stopped
 
   # --- Khu vực để SV2 và SV3 bổ sung service khi ghép ở Sync 2 ---
-  # academic-service (SV2): kết nối DB_HOST=postgres, DB_NAME=academic_db
-  # finance-service (SV2): kết nối DB_HOST=postgres, DB_NAME=finance_db
-  # federation-service (SV2): gọi http://academic-service:... và http://finance-service:...
+  academic-service:
+    extends:
+      file: federation-services/docker-compose.yml
+      service: academic-service
+    environment:
+      ACADEMIC_DB_URL: postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/academic_db
+
+  finance-service:
+    extends:
+      file: federation-services/docker-compose.yml
+      service: finance-service
+    environment:
+      FINANCE_DB_URL: postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/finance_db
+
+  federation-service:
+    extends:
+      file: federation-services/docker-compose.yml
+      service: federation-service
+
   # reporting-service (SV3): kết nối DB_HOST=postgres, DB_NAME=reporting_db
 
 volumes:
