@@ -1,0 +1,13 @@
+run_id,fault_mode,method,student_id,http_status,has_academic_data,has_finance_data,source_status,warning,client_rtt_ms,server_response_time_ms,timestamp
+1,stop,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,19.984,0.863,2026-12-05T14:34:56.480+00:00
+1,stop,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""unavailable""}",Thiếu dữ liệu từ: finance (unavailable),106.057,41.7,2026-12-05T14:34:56.431+00:00
+2,stop,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,6.044,0.713,2026-12-05T14:34:56.538+00:00
+2,stop,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""unavailable""}",Thiếu dữ liệu từ: finance (unavailable),11.221,7.3,2026-12-05T14:34:56.537+00:00
+3,stop,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,5.42,0.725,2026-12-05T14:34:56.550+00:00
+3,stop,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""unavailable""}",Thiếu dữ liệu từ: finance (unavailable),11.586,7.7,2026-12-05T14:34:56.549+00:00
+1,pause,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,15.942,0.743,2026-12-05T14:34:58.600+00:00
+1,pause,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""timeout""}",Thiếu dữ liệu từ: finance (timeout),2103.629,2002.4,2026-12-05T14:34:58.518+00:00
+2,pause,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,7.623,0.792,2026-12-05T14:35:00.626+00:00
+2,pause,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""timeout""}",Thiếu dữ liệu từ: finance (timeout),2012.395,2002.7,2026-12-05T14:35:00.623+00:00
+3,pause,replication,SV00001,200,True,True,"{""academic"": ""replica"", ""finance"": ""replica""}",,8.355,1.403,2026-12-05T14:35:02.636+00:00
+3,pause,federation,SV00001,200,True,False,"{""academic"": ""ok"", ""finance"": ""timeout""}",Thiếu dữ liệu từ: finance (timeout),2011.148,2003.3,2026-12-05T14:35:02.635+00:00

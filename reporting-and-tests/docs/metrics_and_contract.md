@@ -8,9 +8,9 @@ Tài liệu này tổng hợp danh sách chỉ số cần ghi nhận cho 3 kịc
 
 | Ký hiệu | Tên cột CSV | Đơn vị / Định dạng | Ý nghĩa & Cách thu thập |
 |---|---|---|---|
-| `T0` | `t0_put_timestamp` | ISO-8601 (local system clock) | Thời điểm bắt đầu gọi `PUT /finance/students/{id}/tuition` ở KB2 |
-| `T1` | `t1_federation_seen` | ISO-8601 | Thời điểm đầu tiên `GET /federation/report/{id}` trả về giá trị học phí mới |
-| `T2` | `t2_replication_seen` | ISO-8601 | Thời điểm đầu tiên `GET /replication/report/{id}` trả về giá trị học phí mới (sau khi job sync chạy xong) |
+| `T0` | `t0_put` | ISO-8601 UTC | Thời điểm bắt đầu gọi `PUT /finance/students/{id}/tuition` ở KB2 |
+| `T1` | `t1_federation_seen` | ISO-8601 UTC | Thời điểm đầu tiên `GET /federation/report/{id}` trả về giá trị học phí mới |
+| `T2` | `t2_replication_seen` | ISO-8601 UTC | Thời điểm đầu tiên `GET /replication/report/{id}` trả về giá trị học phí mới (sau khi job sync chạy xong) |
 | `ΔT` | `delta_t_seconds` | Giây (`float`, làm tròn 3 chữ số) | Độ trễ cập nhật của Replication: $\Delta T = T2 - T0$ (so với chu kỳ sync 30s của `replication-job`) |
 | `response_time_ms` | `client_rtt_ms`, `server_response_time_ms` | Milliseconds (`float`) | Thời gian phản hồi đo từ phía client (`time.perf_counter()`) và giá trị `response_time_ms` do API trả về |
 | `MB` | `size_mb`, `live_rows`, `dead_rows` | MB / Số dòng | Dung lượng bảng và toàn DB đo từ `replication-db/measure_storage.sql` (`pg_total_relation_size`, `pg_database_size`, `n_live_tup`, `n_dead_tup`) |
