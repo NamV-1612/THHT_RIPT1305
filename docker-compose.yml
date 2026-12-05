@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./replication-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -32,27 +32,51 @@ services:
       SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-30}
     restart: unless-stopped
 
-  # --- Khu vực để SV2 và SV3 bổ sung service khi ghép ở Sync 2 ---
   academic-service:
     extends:
       file: federation-services/docker-compose.yml
       service: academic-service
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
-      ACADEMIC_DB_URL: postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/academic_db
+      ACADEMIC_DB_URL: postgresql+psycopg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/academic_db
 
   finance-service:
     extends:
       file: federation-services/docker-compose.yml
       service: finance-service
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
-      FINANCE_DB_URL: postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/finance_db
+      FINANCE_DB_URL: postgresql+psycopg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@postgres:5432/finance_db
 
   federation-service:
     extends:
       file: federation-services/docker-compose.yml
       service: federation-service
+    depends_on:
+      - academic-service
+      - finance-service
 
-  # reporting-service (SV3): kết nối DB_HOST=postgres, DB_NAME=reporting_db
+  reporting-service:
+    build:
+      context: ./reporting-and-tests/reporting_api
+      dockerfile: Dockerfile
+    container_name: thht-reporting-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      DB_NAME: reporting_db
+    ports:
+      - "8004:8004"
+    restart: unless-stopped
 
 volumes:
   pg_data:
