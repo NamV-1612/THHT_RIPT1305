@@ -1,10 +1,15 @@
 # Phần việc SV3 – Reporting API, Kiểm thử & Tài liệu
 
 Thư mục `reporting-and-tests/` chứa toàn bộ sản phẩm của **Sinh viên 3**:
-1. **`docs/` (Ngày 1–2):**
-   - `docs/metrics_and_contract.md`: Chốt danh sách chỉ số đo (`T0`, `T1`, `T2`, `ΔT`, `response_time_ms`, `MB`), cổng dịch vụ (`8001`–`8004`) và hợp đồng JSON/CSV.
-   - `docs/01_co_so_ly_thuyet.md`: Bản nháp Chương 1 – Cơ sở lý thuyết & 5 tiêu chí so sánh (kèm giới hạn mô hình Service-level Federation).
+1. **`docs/` (Ngày 1–7):**
+   - `docs/00_mo_dau.md`: Mục 1 – Mở đầu (bài toán, mục tiêu, phạm vi, phân công nhóm).
+   - `docs/01_co_so_ly_thuyet.md`: Mục 2 – Cơ sở lý thuyết & 5 tiêu chí so sánh (kèm giới hạn Service-level Federation).
    - `docs/02_so_do_kien_truc.md`: Bộ sơ đồ Mermaid (Kiến trúc tổng thể, Luồng Replication, Luồng Federation/KB3, Luồng đo độ trễ KB2).
+   - `docs/04_thiet_ke_he_thong.md`: Mục 3 – Thiết kế hệ thống (kiến trúc 6 container, schema 3 DB, OpenAPI contract).
+   - `docs/03_ket_qua_thuc_nghiem.md`: Mục 6 – Kết quả thực nghiệm chính thức KB1–KB3 & Bảng so sánh 5 tiêu chí.
+   - `docs/05_ket_luan_va_phu_luc_ai.md`: Mục 7 & 8 – Đánh giá, kết luận, hạn chế, hướng phát triển & Phụ lục AI.
+   - `docs/06_dan_y_slide_thuyet_trinh.md`: Dàn ý 12 Slide thuyết trình, kịch bản Demo Ngày 8 & bộ câu hỏi vấn đáp.
+   - `docs/metrics_and_contract.md`: Chốt chỉ số đo (`T0`, `T1`, `T2`, `ΔT`, `response_time_ms`, `MB`), cổng (`8001`–`8004`) và hợp đồng JSON/CSV.
 2. **`reporting_api/` (Ngày 2–3):**
    - `main.py`: FastAPI service cung cấp `GET /replication/report/{student_id}` và `GET /health`, kết nối tới `reporting_db` của SV1.
    - `Dockerfile` & `requirements.txt`: Sẵn sàng đóng gói thành container `reporting-service` (port `8004`) khi ghép ở Sync 2.
